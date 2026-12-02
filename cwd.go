@@ -16,21 +16,7 @@ type CwdWriter struct {
 }
 
 func init() {
-
-	ctx := context.Background()
-
-	schemes := []string{
-		"cwd",
-	}
-
-	for _, scheme := range schemes {
-
-		err := RegisterWriter(ctx, scheme, NewCwdWriter)
-
-		if err != nil {
-			panic(err)
-		}
-	}
+	MustRegisterWriter(context.Background(), "cwd", NewCwdWriter)
 }
 
 // NewCwdWriter returns a new `CwdWriter` instance for writing documents to the current working directory

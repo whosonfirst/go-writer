@@ -12,13 +12,7 @@ type NullWriter struct {
 }
 
 func init() {
-
-	ctx := context.Background()
-	err := RegisterWriter(ctx, "null", NewNullWriter)
-
-	if err != nil {
-		panic(err)
-	}
+	MustRegisterWriter(context.Background(), "null", NewNullWriter)
 }
 
 // NewNullWriter returns a new `CwdWriter` instance for writing documents to nowhere configured by

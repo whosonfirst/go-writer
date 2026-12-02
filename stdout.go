@@ -13,13 +13,7 @@ type StdoutWriter struct {
 }
 
 func init() {
-
-	ctx := context.Background()
-	err := RegisterWriter(ctx, "stdout", NewStdoutWriter)
-
-	if err != nil {
-		panic(err)
-	}
+	MustRegisterWriter(context.Background(), "stdout", NewStdoutWriter)
 }
 
 // NewStdoutWriter returns a new `CwdWriter` instance for writing documents to STDOUT configured by

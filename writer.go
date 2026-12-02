@@ -2,23 +2,11 @@ package writer
 
 import (
 	"context"
-	"fmt"
-	"github.com/aaronland/go-roster"
 	"io"
 	"log"
-	"net/url"
-	"sort"
-	"strings"
+
+	"github.com/aaronland/go-roster/v2"
 )
-
-var writer_roster roster.Roster
-
-// WriterInitializationFunc is a function defined by individual writer package and used to create
-// an instance of that writer
-type WriterInitializationFunc func(ctx context.Context, uri string) (Writer, error)
-
-// Clone returns a new `Writer` instance derived from existing any new parameters.
-// Clone(context.Context, string) (Writer, error)
 
 // Writer is an interface for writing data to multiple sources or targets.
 type Writer interface {
@@ -35,76 +23,33 @@ type Writer interface {
 	SetLogger(context.Context, *log.Logger) error
 }
 
-// RegisterWriter registers 'scheme' as a key pointing to 'init_func' in an internal lookup table
-// used to create new `Writer` instances by the `NewWriter` method.
-func RegisterWriter(ctx context.Context, scheme string, init_func WriterInitializationFunc) error {
+// registry maps URI schemes to Writer initialization functions.
+var registry = roster.NewRegistry[Writer]()
 
-	err := ensureWriterRoster()
+// WriterInitializationFunc is a function used to create a Writer from a URI.
+type WriterInitializationFunc = roster.Factory[Writer]
+
+// MustRegisterWriter is like RegisterWriter but panics if registration fails.
+func MustRegisterWriter(ctx context.Context, scheme string, fn WriterInitializationFunc) {
+
+	err := RegisterWriter(ctx, scheme, fn)
 
 	if err != nil {
-		return err
+		panic(err)
 	}
-
-	return writer_roster.Register(ctx, scheme, init_func)
 }
 
-func ensureWriterRoster() error {
-
-	if writer_roster == nil {
-
-		r, err := roster.NewDefaultRoster()
-
-		if err != nil {
-			return err
-		}
-
-		writer_roster = r
-	}
-
-	return nil
+// RegisterWriter registers 'fn' as the function used to create Writer instances for 'scheme'.
+func RegisterWriter(ctx context.Context, scheme string, fn WriterInitializationFunc) error {
+	return registry.Register(ctx, scheme, fn)
 }
 
-// NewWriter returns a new `Writer` instance configured by 'uri'. The value of 'uri' is parsed
-// as a `url.URL` and its scheme is used as the key for a corresponding `WriterInitializationFunc`
-// function used to instantiate the new `Writer`. It is assumed that the scheme (and initialization
-// function) have been registered by the `RegisterWriter` method.
+// NewWriter returns a new Writer for 'uri', using the initialization function registered for its scheme.
 func NewWriter(ctx context.Context, uri string) (Writer, error) {
-
-	u, err := url.Parse(uri)
-
-	if err != nil {
-		return nil, err
-	}
-
-	scheme := u.Scheme
-
-	i, err := writer_roster.Driver(ctx, scheme)
-
-	if err != nil {
-		return nil, err
-	}
-
-	init_func := i.(WriterInitializationFunc)
-	return init_func(ctx, uri)
+	return registry.New(ctx, uri)
 }
 
-// Schemes returns the list of schemes that have been registered.
+// Schemes returns the list of registered writer schemes.
 func Schemes() []string {
-
-	ctx := context.Background()
-	schemes := []string{}
-
-	err := ensureWriterRoster()
-
-	if err != nil {
-		return schemes
-	}
-
-	for _, dr := range writer_roster.Drivers(ctx) {
-		scheme := fmt.Sprintf("%s://", strings.ToLower(dr))
-		schemes = append(schemes, scheme)
-	}
-
-	sort.Strings(schemes)
-	return schemes
+	return registry.Schemes(context.Background())
 }

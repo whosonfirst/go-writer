@@ -2,8 +2,6 @@ package writer
 
 import (
 	"context"
-	_ "io/ioutil"
-	_ "os"
 	"strings"
 	"testing"
 )
@@ -14,7 +12,7 @@ func TestSchemes(t *testing.T) {
 
 	str_schemes := strings.Join(schemes, " ")
 
-	if str_schemes != "cwd:// fs:// io:// null:// repo:// stdout://" {
+	if str_schemes != "config:// cwd:// featurecollection:// fs:// io:// jsonl:// null:// repo:// stdout://" {
 		t.Fatalf("Unexpected schemes: '%s'", str_schemes)
 	}
 }

@@ -8,15 +8,7 @@ import (
 )
 
 func init() {
-
-	ctx := context.Background()
-
-	err := RegisterWriter(ctx, "repo", NewRepoWriter)
-
-	if err != nil {
-		panic(err)
-	}
-
+	RegisterWriter(context.Background(), "repo", NewRepoWriter)
 }
 
 // NewRepoWriter is a convenience method to update 'uri' by appending a `data`

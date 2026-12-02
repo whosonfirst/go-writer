@@ -21,21 +21,7 @@ type FileWriter struct {
 }
 
 func init() {
-
-	ctx := context.Background()
-
-	schemes := []string{
-		"fs",
-	}
-
-	for _, scheme := range schemes {
-
-		err := RegisterWriter(ctx, scheme, NewFileWriter)
-
-		if err != nil {
-			panic(err)
-		}
-	}
+	MustRegisterWriter(context.Background(), "fs", NewFileWriter)
 }
 
 // NewFileWriter returns a new `FileWriter` instance for writing documents as files on a local disk,

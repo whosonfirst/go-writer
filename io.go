@@ -18,13 +18,7 @@ type IOWriter struct {
 }
 
 func init() {
-
-	ctx := context.Background()
-	err := RegisterWriter(ctx, "io", NewIOWriter)
-
-	if err != nil {
-		panic(err)
-	}
+	MustRegisterWriter(context.Background(), "io", NewIOWriter)
 }
 
 // NewIOWriter returns a new `IOWriter` instance for writing documents to an `io.Writer` instance
